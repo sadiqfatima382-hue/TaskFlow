@@ -1,10 +1,15 @@
 import bcrypt from "bcrypt";
 import {userRepository} from "./user.repository.js";
 import AppError from "../utils/app.error.js";
+import jwt from "jsonwebtoken";
 interface RegisterUserInput {
     name: string;
     email: string;
     password: string;
+}
+interface LoginUserInput {
+  email: string;
+  password: string;
 }
 
 class UserService {
@@ -41,6 +46,44 @@ class UserService {
         }
         return user;
     }
+
+    async loginUser(data: LoginUserInput) {
+  const email = data.email.trim().toLowerCase();
+
+  // Find user by email
+  const user = await userRepository.findUserByEmail(email);
+
+  if (!user) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  // Compare entered password with stored password hash
+  const isPasswordValid = await bcrypt.compare(
+    data.password,
+    user.passwordHash
+  );
+
+  if (!isPasswordValid) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  // Generate JWT token
+  const token = jwt.sign(
+    { userId: user.id },
+    process.env.JWT_SECRET!,
+    { expiresIn: "1d" }
+  );
+
+  return {
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+    },
+    token,
+  };
+}
 }
 
 export const userService = new UserService();
