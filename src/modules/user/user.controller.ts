@@ -1,14 +1,17 @@
 
-  import type { Request, Response, NextFunction } from "express";
+import type { Request, Response, NextFunction } from "express";
 
-  import { userService } from "./user.service.js";
+import { userService } from "./user.service.js";
 
 interface RegisterUserBody {
   name: string;
   email: string;
   password: string;
 }
-
+interface LoginUserBody {
+  email: string;
+  password: string;
+}
 class UserController {
   registerUser = async (
     req: Request<{}, {}, RegisterUserBody>,
@@ -27,7 +30,7 @@ class UserController {
       res.status(400).json({
         success: false,
         message: (error as Error).message,
-        
+
       });
     }
   };
@@ -44,6 +47,27 @@ class UserController {
         success: true,
         message: "User retrieved successfully",
         data: user,
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: (error as Error).message,
+      });
+    }
+  };
+
+  loginUser = async (
+    req: Request<object, object, LoginUserBody>,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const result = await userService.loginUser(req.body);
+
+      res.status(200).json({
+        success: true,
+        message: "Login successful",
+        data: result,
       });
     } catch (error) {
       res.status(400).json({
