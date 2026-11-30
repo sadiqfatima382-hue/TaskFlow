@@ -33,6 +33,45 @@ class RefreshTokenRepository {
       },
     });
   }
+
+  // Atomically revoke the old token and store the new one
+  async rotateRefreshToken(
+    oldTokenId: string,
+    userId: string,
+    newTokenHash: string,
+    expiresAt: Date
+  ) {
+    return prisma.$transaction(async (tx) => {
+      const result = await tx.refreshToken.updateMany({
+        where: {
+          id: oldTokenId,
+          userId,
+          revokedAt: null,
+          expiresAt: {
+            gt: new Date(),
+          },
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+
+      // Ensure the old token was not already used or expired
+      if (result.count !== 1) {
+        return false;
+      }
+
+      await tx.refreshToken.create({
+        data: {
+          userId,
+          tokenHash: newTokenHash,
+          expiresAt,
+        },
+      });
+
+      return true;
+    });
+  }
 }
 
 export const refreshTokenRepository =
