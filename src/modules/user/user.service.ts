@@ -3,7 +3,7 @@ import { userRepository } from "./user.repository.js";
 import AppError from "../utils/app.error.js";
 import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
-import { generateAccessToken, generateRefreshToken, } from "../utils/token.js";
+import { generateAccessToken, generateRefreshToken, verifyRefreshToken } from "../utils/token.js";
 import { refreshTokenRepository } from "./refresh-token.repository.js";
 interface RegisterUserInput {
   name: string;
@@ -101,6 +101,76 @@ class UserService {
     refreshToken,
   };
 }
+
+
+async refreshAccessToken(refreshToken: string) {
+  // 1. Verify the refresh token's signature and expiration
+  let decoded: { userId: string };
+
+  try {
+    decoded = verifyRefreshToken(refreshToken);
+  } catch {
+    throw new AppError("Invalid or expired refresh token", 401);
+  }
+
+  // 2. Hash the received refresh token
+  const tokenHash = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+
+  // 3. Find its database record
+  const storedToken =
+    await refreshTokenRepository.findByTokenHash(tokenHash);
+
+  // 4. Check whether the token exists and belongs to this user
+  if (!storedToken || storedToken.userId !== decoded.userId) {
+    throw new AppError("Invalid refresh token", 401);
+  }
+
+  // 5. Check whether the token has expired or been revoked
+  if (
+    storedToken.revokedAt ||
+    storedToken.expiresAt <= new Date()
+  ) {
+    throw new AppError("Refresh token has expired or been revoked", 401);
+  }
+
+  // 6. Generate new tokens
+  const newAccessToken = generateAccessToken(decoded.userId);
+  const newRefreshToken = generateRefreshToken(decoded.userId);
+
+  // 7. Hash the new refresh token
+  const newTokenHash = crypto
+    .createHash("sha256")
+    .update(newRefreshToken)
+    .digest("hex");
+
+  // 8. Calculate its expiration (7 days)
+  const expiresAt = new Date(
+    Date.now() + 7 * 24 * 60 * 60 * 1000
+  );
+
+  // 9. Atomically revoke the old token and save the new one
+  const rotated =
+    await refreshTokenRepository.rotateRefreshToken(
+      storedToken.id,
+      decoded.userId,
+      newTokenHash,
+      expiresAt
+    );
+
+  if (!rotated) {
+    throw new AppError("Refresh token is no longer valid", 401);
+  }
+
+  // 10. Return the new tokens
+  return {
+    accessToken: newAccessToken,
+    refreshToken: newRefreshToken,
+  };
+}
+
 }
 
 export const userService = new UserService();
