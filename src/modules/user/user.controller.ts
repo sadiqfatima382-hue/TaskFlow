@@ -12,6 +12,9 @@ interface LoginUserBody {
   email: string;
   password: string;
 }
+interface RefreshTokenBody {
+  refreshToken: string;
+}
 class UserController {
   registerUser = async (
     req: Request<{}, {}, RegisterUserBody>,
@@ -76,6 +79,29 @@ class UserController {
       });
     }
   };
+
+  refreshAccessToken = async (
+  req: Request<object, object, RefreshTokenBody>,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const result = await userService.refreshAccessToken(
+      req.body.refreshToken
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Tokens refreshed successfully",
+      data: result,
+    });
+  } catch (error) {
+    res.status(400).json({
+        success: false,
+        message: (error as Error).message,
+      });
+  }
+};
 }
 
 export const userController = new UserController();
