@@ -168,6 +168,30 @@ class UserService {
     };
   }
 
+
+async logoutUser(refreshToken: string) {
+  // 1. Hash the received refresh token
+  const tokenHash = crypto
+    .createHash("sha256")
+    .update(refreshToken)
+    .digest("hex");
+
+  // 2. Find the token in the database
+  const storedToken =
+    await refreshTokenRepository.findByTokenHash(tokenHash);
+
+  // 3. Revoke it if it exists and is not already revoked
+  if (storedToken && !storedToken.revokedAt) {
+    await refreshTokenRepository.revokeRefreshToken(
+      storedToken.id
+    );
+  }
+
+  return {
+    message: "Logout successful",
+  };
+}
+
 }
 
 export const userService = new UserService();
