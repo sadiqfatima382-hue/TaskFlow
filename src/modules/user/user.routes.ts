@@ -11,6 +11,8 @@ router.post("/refresh", validate(refreshTokenSchema), userController.refreshAcce
 
 router.post("/login", validate(loginUserSchema), userController.loginUser);
 
+router.post("/logout", validate(refreshTokenSchema), userController.logoutUser);
+
 router.get("/:id", authenticate, userController.getUserById);
 
 export default router;
