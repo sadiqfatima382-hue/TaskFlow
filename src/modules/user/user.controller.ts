@@ -102,6 +102,30 @@ class UserController {
       });
   }
 };
+
+
+logoutUser = async (
+  req: Request<object, object, RefreshTokenBody>,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const result = await userService.logoutUser(
+      req.body.refreshToken
+    );
+
+    res.status(200).json({
+      success: true,
+      message: result.message,
+    });
+  } catch (error) {
+     res.status(400).json({
+        success: false,
+        message: (error as Error).message,
+      });
+  }
+};
+
 }
 
 export const userController = new UserController();
