@@ -1,0 +1,51 @@
+import {prisma} from "../../config/prisma.js";
+
+export const createWorkspace = async (
+  name: string,
+  type: "PERSONAL" | "TEAM",
+  userId: string
+) => {
+  return prisma.workspace.create({
+    data: {
+      name,
+      type,
+      createdById: userId,
+
+      members: {
+        create: {
+          userId,
+          role: "OWNER",
+        },
+      },
+    },
+    include: {
+      members: true,
+    },
+  });
+};
+
+export const findWorkspaceById = async (workspaceId: string) => {
+  return prisma.workspace.findUnique({
+    where: {
+      id: workspaceId,
+    },
+    include: {
+      members: true,
+    },
+  });
+};
+
+export const findWorkspacesByUserId = async (userId: string) => {
+  return prisma.workspace.findMany({
+    where: {
+      members: {
+        some: {
+          userId,
+        },
+      },
+    },
+    include: {
+      members: true,
+    },
+  });
+};
