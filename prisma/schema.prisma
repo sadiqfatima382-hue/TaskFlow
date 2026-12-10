@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -20,59 +19,59 @@ enum WorkspaceRole {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  avatar       String?
-  refreshTokens RefreshToken[]
+  id                   String            @id @default(uuid())
+  name                 String
+  email                String            @unique
+  passwordHash         String
+  avatar               String?
+  refreshTokens        RefreshToken[]
   workspaceMemberships WorkspaceMember[]
-  createdWorkspaces    Workspace[] @relation("WorkspaceCreator")
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdWorkspaces    Workspace[]       @relation("WorkspaceCreator")
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
 }
 
 model RefreshToken {
-  id        String    @id @default(uuid())
-  tokenHash String    @unique
+  id        String @id @default(uuid())
+  tokenHash String @unique
 
-  userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   expiresAt DateTime
   revokedAt DateTime?
 
-  createdAt DateTime  @default(now())
+  createdAt DateTime @default(now())
 
   @@index([userId])
 }
 
 model Workspace {
-  id          String        @id @default(uuid())
-  name        String
-  type        WorkspaceType @default(PERSONAL)
+  id   String        @id @default(uuid())
+  name String
+  type WorkspaceType @default(PERSONAL)
 
   createdById String
-  createdBy   User          @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  createdBy   User   @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
-  members     WorkspaceMember[]
+  members WorkspaceMember[]
 
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model WorkspaceMember {
-  id          String        @id @default(uuid())
+  id String @id @default(uuid())
 
   userId      String
   workspaceId String
 
-  role        WorkspaceRole @default(MEMBER)
+  role WorkspaceRole @default(MEMBER)
 
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 
-  joinedAt    DateTime      @default(now())
+  joinedAt DateTime @default(now())
 
   @@unique([userId, workspaceId])
   @@index([workspaceId])
