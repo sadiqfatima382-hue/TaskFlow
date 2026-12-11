@@ -63,3 +63,15 @@ export const findWorkspaceMembership = async (
     },
   });
 };
+
+export const updateWorkspace = async (
+  workspaceId: string,
+  data: { name?: string }
+) => {
+  return prisma.workspace.update({
+    where: {
+      id: workspaceId,
+    },
+    data,
+  });
+};
