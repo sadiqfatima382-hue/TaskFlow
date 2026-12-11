@@ -49,3 +49,17 @@ export const findWorkspacesByUserId = async (userId: string) => {
     },
   });
 };
+
+export const findWorkspaceMembership = async (
+  workspaceId: string,
+  userId: string
+) => {
+  return prisma.workspaceMember.findUnique({
+    where: {
+      userId_workspaceId: {
+        userId,
+        workspaceId,
+      },
+    },
+  });
+};
