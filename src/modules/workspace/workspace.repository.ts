@@ -75,3 +75,11 @@ export const updateWorkspace = async (
     data,
   });
 };
+
+export const deleteWorkspace = async (workspaceId: string) => {
+  return prisma.workspace.delete({
+    where: {
+      id: workspaceId,
+    },
+  });
+};
