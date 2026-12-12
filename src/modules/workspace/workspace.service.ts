@@ -24,3 +24,29 @@ export const createWorkspaceService = async (
 
   return workspace;
 };
+
+export const getWorkspaceService = async (
+  workspaceId: string,
+  userId: string
+) => {
+  // 1. Check whether the workspace exists
+  const workspace = await workspaceRepository.findWorkspaceById(
+    workspaceId
+  );
+
+  if (!workspace) {
+    throw new AppError("Workspace not found", 404);
+  }
+
+  // 2. Check whether the user is a member
+  const membership = await workspaceRepository.findWorkspaceMembership(
+    workspaceId,
+    userId
+  );
+
+  if (!membership) {
+    throw new AppError("You are not a member of this workspace", 403);
+  }
+
+  return workspace;
+};
