@@ -97,3 +97,38 @@ export const updateWorkspaceService = async (
   // 5. Update workspace
   return workspaceRepository.updateWorkspace(workspaceId, data);
 };
+
+export const deleteWorkspaceService = async (
+  workspaceId: string,
+  userId: string
+) => {
+  // 1. Check whether workspace exists
+  const workspace = await workspaceRepository.findWorkspaceById(
+    workspaceId
+  );
+
+  if (!workspace) {
+    throw new AppError("Workspace not found", 404);
+  }
+
+  // 2. Check user's membership
+  const membership = await workspaceRepository.findWorkspaceMembership(
+    workspaceId,
+    userId
+  );
+
+  if (!membership) {
+    throw new AppError("You are not a member of this workspace", 403);
+  }
+
+  // 3. Only OWNER can delete workspace
+  if (membership.role !== "OWNER") {
+    throw new AppError(
+      "Only the workspace owner can delete this workspace",
+      403
+    );
+  }
+
+  // 4. Delete workspace
+  return workspaceRepository.deleteWorkspace(workspaceId);
+};
