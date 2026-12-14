@@ -1,6 +1,6 @@
 import { Router } from "express";
-import {  createWorkspace,  getWorkspace,  updateWorkspace,  deleteWorkspace,} from "./workspace.controller.js"
-import {  createWorkspaceSchema,  updateWorkspaceSchema,} from "./workspace.validation.js";
+import { createWorkspace, getWorkspace, updateWorkspace, deleteWorkspace, } from "./workspace.controller.js"
+import { createWorkspaceSchema, updateWorkspaceSchema, } from "./workspace.validation.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { validate } from "../middlewares/validate.middleware.js";
 
