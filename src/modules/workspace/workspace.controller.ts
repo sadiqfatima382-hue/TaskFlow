@@ -99,3 +99,35 @@ export const updateWorkspace = async (
     });
   }
 };
+
+export const deleteWorkspace = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const workspaceId = req.params.workspaceId;
+
+    if (typeof workspaceId !== "string") {
+      throw new AppError("Invalid workspace ID", 400);
+    }
+
+    const userId = req.user!.id;
+
+    await workspaceService.deleteWorkspaceService(
+      workspaceId,
+      userId
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Workspace deleted successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Error deleting workspace",
+      data: null,
+    });
+  }
+};
