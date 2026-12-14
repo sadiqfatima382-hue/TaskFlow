@@ -1,6 +1,8 @@
 import express from "express";
 import userRoutes from "./modules/user/user.routes.js";
 import { errorMiddleware } from "./modules/middlewares/error.middleware.js";
+import workspaceRoutes from "./modules/workspace/workspace.routes.js";
+
 const app = express();
 
 // Global middleware
@@ -17,5 +19,6 @@ app.get("/", (_req, res) => {
 
 // User routes
 app.use("/api/users", userRoutes);
+app.use("/api/workspaces", workspaceRoutes);
 
 export default app;
