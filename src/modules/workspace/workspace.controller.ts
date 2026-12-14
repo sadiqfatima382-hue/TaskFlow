@@ -23,6 +23,10 @@ export const createWorkspace = async (
       data: workspace,
     });
   } catch (error) {
-    next(error);
+    res.status(500).json({
+      success: false,
+      message: "Error creating workspace",
+      data: null,
+    });
   }
 };
