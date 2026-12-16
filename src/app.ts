@@ -21,4 +21,7 @@ app.get("/", (_req, res) => {
 app.use("/api/users", userRoutes);
 app.use("/api/workspaces", workspaceRoutes);
 
+
+// Global error handler
+app.use(errorMiddleware);
 export default app;
