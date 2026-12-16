@@ -27,7 +27,6 @@ export const createWorkspace = async (
         res.status(500).json({
             success: false,
             message: "Error creating workspace",
-            data: null,
         });
     }
 };
@@ -60,7 +59,7 @@ export const getWorkspace = async (
         res.status(500).json({
             success: false,
             message: "Error fetching workspace",
-            data: null,
+        
         });
     }
 }
@@ -95,7 +94,6 @@ export const updateWorkspace = async (
         res.status(500).json({
             success: false,
             message: "Error updating workspace",
-            data: null,
         });
     }
 };
@@ -127,7 +125,6 @@ export const deleteWorkspace = async (
         res.status(500).json({
             success: false,
             message: "Error deleting workspace",
-            data: null,
         });
     }
 };
