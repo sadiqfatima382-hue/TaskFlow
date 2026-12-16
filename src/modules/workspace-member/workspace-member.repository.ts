@@ -39,3 +39,21 @@ export const findWorkspaceMembers = async (workspaceId: string) => {
     },
   });
 };
+
+export const updateMemberRole = async (
+  workspaceId: string,
+  userId: string,
+  role: "ADMIN" | "MEMBER"
+) => {
+  return prisma.workspaceMember.update({
+    where: {
+      userId_workspaceId: {
+        userId,
+        workspaceId,
+      },
+    },
+    data: {
+      role,
+    },
+  });
+};
