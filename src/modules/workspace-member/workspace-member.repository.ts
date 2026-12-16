@@ -21,3 +21,21 @@ export const addWorkspaceMember = async (
     },
   });
 };
+
+export const findWorkspaceMembers = async (workspaceId: string) => {
+  return prisma.workspaceMember.findMany({
+    where: {
+      workspaceId,
+    },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          avatar: true,
+        },
+      },
+    },
+  });
+};
