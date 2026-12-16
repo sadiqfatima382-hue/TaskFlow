@@ -57,3 +57,17 @@ export const updateMemberRole = async (
     },
   });
 };
+
+export const removeWorkspaceMember = async (
+  workspaceId: string,
+  userId: string
+) => {
+  return prisma.workspaceMember.delete({
+    where: {
+      userId_workspaceId: {
+        userId,
+        workspaceId,
+      },
+    },
+  });
+};
