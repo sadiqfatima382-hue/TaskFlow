@@ -110,3 +110,39 @@ export const updateWorkspaceMemberRole = async (
     });
   }
 };
+
+export const removeWorkspaceMember = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const workspaceId = req.params.workspaceId;
+    const targetUserId = req.params.userId;
+
+    if (
+      typeof workspaceId !== "string" ||
+      typeof targetUserId !== "string"
+    ) {
+      throw new AppError("Invalid workspace or user ID", 400);
+    }
+
+    const requesterId = req.user!.id;
+
+    await workspaceMemberService.removeWorkspaceMemberService(
+      workspaceId,
+      targetUserId,
+      requesterId
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Workspace member removed successfully",
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to remove workspace member",
+    });
+  }
+};
