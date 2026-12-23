@@ -181,3 +181,72 @@ export const updateWorkspaceMemberRoleService = async (
     newRole
   );
 };
+
+export const removeWorkspaceMemberService = async (
+  workspaceId: string,
+  targetUserId: string,
+  requesterId: string
+) => {
+  // 1. Check whether workspace exists
+  const workspace = await workspaceRepository.findWorkspaceById(
+    workspaceId
+  );
+
+  if (!workspace) {
+    throw new AppError("Workspace not found", 404);
+  }
+
+  // 2. Check requester's membership
+  const requesterMembership =
+    await workspaceRepository.findWorkspaceMembership(
+      workspaceId,
+      requesterId
+    );
+
+  if (!requesterMembership) {
+    throw new AppError("You are not a member of this workspace", 403);
+  }
+
+  // 3. Only OWNER and ADMIN can remove members
+  if (
+    requesterMembership.role !== "OWNER" &&
+    requesterMembership.role !== "ADMIN"
+  ) {
+    throw new AppError("You cannot remove workspace members", 403);
+  }
+
+  // 4. Prevent removing yourself
+  if (requesterId === targetUserId) {
+    throw new AppError("You cannot remove yourself from this workspace", 403);
+  }
+
+  // 5. Check target member
+  const targetMembership =
+    await workspaceRepository.findWorkspaceMembership(
+      workspaceId,
+      targetUserId
+    );
+
+  if (!targetMembership) {
+    throw new AppError("Workspace member not found", 404);
+  }
+
+  // 6. OWNER cannot be removed
+  if (targetMembership.role === "OWNER") {
+    throw new AppError("Cannot remove the workspace owner", 403);
+  }
+
+  // 7. ADMIN can remove only regular members
+  if (
+    requesterMembership.role === "ADMIN" &&
+    targetMembership.role !== "MEMBER"
+  ) {
+    throw new AppError("Admins can only remove regular members", 403);
+  }
+
+  // 8. Remove member
+  return workspaceMemberRepository.removeWorkspaceMember(
+    workspaceId,
+    targetUserId
+  );
+};
