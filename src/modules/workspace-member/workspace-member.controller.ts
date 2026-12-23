@@ -37,3 +37,36 @@ export const addWorkspaceMember = async (
     });
   }
 };
+
+export const getWorkspaceMembers = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const workspaceId = req.params.workspaceId;
+
+    if (typeof workspaceId !== "string") {
+      throw new AppError("Invalid workspace ID", 400);
+    }
+
+    const requesterId = req.user!.id;
+
+    const members =
+      await workspaceMemberService.getWorkspaceMembersService(
+        workspaceId,
+        requesterId
+      );
+
+    res.status(200).json({
+      success: true,
+      message: "Workspace members fetched successfully",
+      data: members,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch workspace members",
+    });
+  }
+};
