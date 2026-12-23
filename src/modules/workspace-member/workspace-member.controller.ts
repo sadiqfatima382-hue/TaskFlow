@@ -71,3 +71,42 @@ export const getWorkspaceMembers = async (
   }
 };
 
+export const updateWorkspaceMemberRole = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const workspaceId = req.params.workspaceId;
+    const targetUserId = req.params.userId;
+
+    if (
+      typeof workspaceId !== "string" ||
+      typeof targetUserId !== "string"
+    ) {
+      throw new AppError("Invalid workspace or user ID", 400);
+    }
+
+    const { role } = req.body;
+    const requesterId = req.user!.id;
+
+    const member =
+      await workspaceMemberService.updateWorkspaceMemberRoleService(
+        workspaceId,
+        targetUserId,
+        role,
+        requesterId
+      );
+
+    res.status(200).json({
+      success: true,
+      message: "Workspace member role updated successfully",
+      data: member,
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to update workspace member role",
+    });
+  }
+};
