@@ -105,3 +105,79 @@ export const getWorkspaceMembersService = async (
   // 3. Get all workspace members
   return workspaceMemberRepository.findWorkspaceMembers(workspaceId);
 };
+
+export const updateWorkspaceMemberRoleService = async (
+  workspaceId: string,
+  targetUserId: string,
+  newRole: "ADMIN" | "MEMBER",
+  requesterId: string
+) => {
+  // 1. Check whether workspace exists
+  const workspace = await workspaceRepository.findWorkspaceById(
+    workspaceId
+  );
+
+  if (!workspace) {
+    throw new AppError("Workspace not found", 404);
+  }
+
+  // 2. Check requester's membership
+  const requesterMembership =
+    await workspaceRepository.findWorkspaceMembership(
+      workspaceId,
+      requesterId
+    );
+
+  if (!requesterMembership) {
+    throw new AppError("You are not a member of this workspace", 403);
+  }
+
+  // 3. Only OWNER and ADMIN can update roles
+  if (
+    requesterMembership.role !== "OWNER" &&
+    requesterMembership.role !== "ADMIN"
+  ) {
+    throw new AppError("You cannot update member roles", 403);
+  }
+
+  // 4. Prevent changing your own role
+  if (requesterId === targetUserId) {
+    throw new AppError("You cannot change your own role", 403);
+  }
+
+  // 5. Check target member
+  const targetMembership =
+    await workspaceRepository.findWorkspaceMembership(
+      workspaceId,
+      targetUserId
+    );
+
+  if (!targetMembership) {
+    throw new AppError("Workspace member not found", 404);
+  }
+
+  // 6. OWNER role cannot be changed
+  if (targetMembership.role === "OWNER") {
+    throw new AppError("Cannot change the owner's role", 403);
+  }
+
+  // 7. ADMIN can only manage MEMBER roles
+  if (requesterMembership.role === "ADMIN") {
+    if (
+      targetMembership.role !== "MEMBER" ||
+      newRole !== "MEMBER"
+    ) {
+      throw new AppError(
+        "Admins can only update regular members",
+        403
+      );
+    }
+  }
+
+  // 8. Update role
+  return workspaceMemberRepository.updateMemberRole(
+    workspaceId,
+    targetUserId,
+    newRole
+  );
+};
