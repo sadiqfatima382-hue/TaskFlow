@@ -31,10 +31,7 @@ export const addWorkspaceMember = async (
       data: member,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to add workspace member",
-    });
+    next(error); // Pass the error to the global error handler
   }
 };
 
@@ -64,10 +61,7 @@ export const getWorkspaceMembers = async (
       data: members,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to fetch workspace members",
-    });
+    next(error); // Pass the error to the global error handler
   }
 };
 
@@ -104,10 +98,7 @@ export const updateWorkspaceMemberRole = async (
       data: member,
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to update workspace member role",
-    });
+    next(error); // Pass the error to the global error handler
   }
 };
 
@@ -140,9 +131,6 @@ export const removeWorkspaceMember = async (
       message: "Workspace member removed successfully",
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: "Failed to remove workspace member",
-    });
+    next(error); 
   }
 };
