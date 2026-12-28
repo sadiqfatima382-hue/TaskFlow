@@ -18,6 +18,13 @@ enum WorkspaceRole {
   MEMBER
 }
 
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
 model User {
   id                   String            @id @default(uuid())
   name                 String
@@ -26,6 +33,7 @@ model User {
   avatar               String?
   refreshTokens        RefreshToken[]
   workspaceMemberships WorkspaceMember[]
+  createdProjects      Project[]         @relation("ProjectCreator")
   createdWorkspaces    Workspace[]       @relation("WorkspaceCreator")
   createdAt            DateTime          @default(now())
   updatedAt            DateTime          @updatedAt
@@ -54,7 +62,8 @@ model Workspace {
   createdById String
   createdBy   User   @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
 
-  members WorkspaceMember[]
+  members  WorkspaceMember[]
+  projects Project[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -75,4 +84,23 @@ model WorkspaceMember {
 
   @@unique([userId, workspaceId])
   @@index([workspaceId])
+}
+
+model Project {
+  id          String        @id @default(uuid())
+  name        String
+  description String?
+  status      ProjectStatus @default(PLANNED)
+
+  workspaceId String
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([workspaceId])
+  @@index([createdById])
 }
