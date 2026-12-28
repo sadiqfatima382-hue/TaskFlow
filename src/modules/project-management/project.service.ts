@@ -1,0 +1,56 @@
+import * as projectRepository from "./project.repository.js";
+import * as workspaceRepository from "../workspace/workspace.repository.js";
+import AppError from "../utils/app.error.js";
+
+export const createProjectService = async (
+  name: string,
+  description: string | undefined,
+  workspaceId: string,
+  requesterId: string
+) => {
+  // 1. Check whether workspace exists
+  const workspace = await workspaceRepository.findWorkspaceById(
+    workspaceId
+  );
+
+  if (!workspace) {
+    throw new AppError("Workspace not found", 404);
+  }
+
+  // 2. Check whether requester belongs to workspace
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Check permission
+  if (!["OWNER", "ADMIN"].includes(membership.role)) {
+    throw new AppError(
+      "Only OWNER or ADMIN can create projects",
+      403
+    );
+  }
+
+  // 4. Validate project name
+  const trimmedName = name.trim();
+
+  if (!trimmedName) {
+    throw new AppError("Project name is required", 400);
+  }
+
+  // 5. Create project
+  return projectRepository.createProject(
+    trimmedName,
+    description?.trim() || undefined,
+    workspaceId,
+    requesterId
+  );
+};
