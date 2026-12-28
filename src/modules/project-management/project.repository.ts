@@ -36,3 +36,19 @@ export const findProjectById = async (projectId: string) => {
     },
   });
 };
+
+export const updateProject = async (
+  projectId: string,
+  data: {
+    name?: string;
+    description?: string | null;
+    status?: "PLANNED" | "ACTIVE" | "COMPLETED" | "ARCHIVED";
+  }
+) => {
+  return prisma.project.update({
+    where: {
+      id: projectId,
+    },
+    data,
+  });
+};
