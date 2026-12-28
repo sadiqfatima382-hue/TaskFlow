@@ -85,3 +85,32 @@ export const getProjectsByWorkspaceService = async (
   // 3. Get workspace projects
   return projectRepository.findProjectsByWorkspaceId(workspaceId);
 };
+
+export const getProjectByIdService = async (
+  projectId: string,
+  requesterId: string
+) => {
+  // 1. Find project
+  const project = await projectRepository.findProjectById(projectId);
+
+  if (!project) {
+    throw new AppError("Project not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Return project
+  return project;
+};
