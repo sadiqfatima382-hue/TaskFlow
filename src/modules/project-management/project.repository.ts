@@ -28,3 +28,11 @@ export const findProjectsByWorkspaceId = async (
         },
     });
 };
+
+export const findProjectById = async (projectId: string) => {
+  return prisma.project.findUnique({
+    where: {
+      id: projectId,
+    },
+  });
+};
