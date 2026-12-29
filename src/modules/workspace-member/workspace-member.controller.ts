@@ -131,6 +131,6 @@ export const removeWorkspaceMember = async (
       message: "Workspace member removed successfully",
     });
   } catch (error) {
-    next(error); 
+    next(error);
   }
 };
