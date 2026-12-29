@@ -58,7 +58,7 @@ export const getWorkspace = async (
     } catch (error) {
         res.status(500).json({
             success: false,
-             message: (error as Error).message,
+            message: (error as Error).message,
         });
     }
 }
@@ -123,7 +123,7 @@ export const deleteWorkspace = async (
     } catch (error) {
         res.status(500).json({
             success: false,
-             message: (error as Error).message,
+            message: (error as Error).message,
         });
     }
 };
