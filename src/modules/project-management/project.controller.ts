@@ -30,3 +30,31 @@ export const createProject = async (
     next(error);
   }
 };
+
+export const getProjectsByWorkspace = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { workspaceId } = req.params;
+
+    if (typeof workspaceId !== "string") {
+      throw new Error("Invalid workspace ID");
+    }
+
+    const projects =
+      await projectService.getProjectsByWorkspaceService(
+        workspaceId,
+        req.user!.id
+      );
+
+    res.status(200).json({
+      success: true,
+      message: "Projects retrieved successfully",
+      data: projects,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
