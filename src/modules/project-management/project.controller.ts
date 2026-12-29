@@ -115,3 +115,28 @@ export const updateProject = async (
   }
 };
 
+export const deleteProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { projectId } = req.params;
+
+    if (typeof projectId !== "string") {
+      throw new Error("Invalid project ID");
+    }
+
+    await projectService.deleteProjectService(
+      projectId,
+      req.user!.id
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Project deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
