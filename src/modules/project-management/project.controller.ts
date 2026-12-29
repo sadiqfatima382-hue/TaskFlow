@@ -86,3 +86,32 @@ export const getProjectById = async (
   }
 };
 
+export const updateProject = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { projectId } = req.params;
+    const { name, description, status } = req.body;
+
+    if (typeof projectId !== "string") {
+      throw new Error("Invalid project ID");
+    }
+
+    const project = await projectService.updateProjectService(
+      projectId,
+      req.user!.id,
+      { name, description, status }
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Project updated successfully",
+      data: project,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
