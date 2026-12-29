@@ -37,15 +37,15 @@ export const addWorkspaceMemberService = async (
   }
 
   // Only OWNER can assign ADMIN role
-if (
-  requesterMembership.role === "ADMIN" &&
-  role === "ADMIN"
-) {
-  throw new AppError(
-    "Only the workspace owner can assign the ADMIN role",
-    403
-  );
-}
+  if (
+    requesterMembership.role === "ADMIN" &&
+    role === "ADMIN"
+  ) {
+    throw new AppError(
+      "Only the workspace owner can assign the ADMIN role",
+      403
+    );
+  }
 
   // 4. Find user by email
   const user = await workspaceMemberRepository.findUserByEmail(
