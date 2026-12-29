@@ -58,3 +58,31 @@ export const getProjectsByWorkspace = async (
     next(error);
   }
 };
+
+export const getProjectById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { projectId } = req.params;
+
+    if (typeof projectId !== "string") {
+      throw new Error("Invalid project ID");
+    }
+
+    const project = await projectService.getProjectByIdService(
+      projectId,
+      req.user!.id
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Project retrieved successfully",
+      data: project,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
