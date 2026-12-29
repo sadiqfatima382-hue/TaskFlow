@@ -165,3 +165,40 @@ export const updateProjectService = async (
   // 5. Update project
   return projectRepository.updateProject(projectId, data);
 };
+
+export const deleteProjectService = async (
+  projectId: string,
+  requesterId: string
+) => {
+  // 1. Find project
+  const project = await projectRepository.findProjectById(projectId);
+
+  if (!project) {
+    throw new AppError("Project not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Check permission
+  if (!["OWNER", "ADMIN"].includes(membership.role)) {
+    throw new AppError(
+      "Only OWNER or ADMIN can delete projects",
+      403
+    );
+  }
+
+  // 4. Delete project
+  return projectRepository.deleteProject(projectId);
+};
