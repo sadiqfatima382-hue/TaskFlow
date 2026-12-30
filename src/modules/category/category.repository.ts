@@ -26,3 +26,11 @@ export const findCategoriesByWorkspaceId = async (
     },
   });
 };
+
+export const findCategoryById = async (categoryId: string) => {
+  return prisma.category.findUnique({
+    where: {
+      id: categoryId,
+    },
+  });
+};
