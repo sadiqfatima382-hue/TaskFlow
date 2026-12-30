@@ -13,3 +13,16 @@ export const createCategory = async (
     },
   });
 };
+
+export const findCategoriesByWorkspaceId = async (
+  workspaceId: string
+) => {
+  return prisma.category.findMany({
+    where: {
+      workspaceId,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+};
