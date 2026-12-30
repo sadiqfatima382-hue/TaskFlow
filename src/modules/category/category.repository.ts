@@ -34,3 +34,18 @@ export const findCategoryById = async (categoryId: string) => {
     },
   });
 };
+
+export const updateCategory = async (
+  categoryId: string,
+  data: {
+    name?: string;
+    color?: string | null;
+  }
+) => {
+  return prisma.category.update({
+    where: {
+      id: categoryId,
+    },
+    data,
+  });
+};
