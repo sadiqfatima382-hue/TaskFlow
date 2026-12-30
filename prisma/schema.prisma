@@ -64,6 +64,7 @@ model Workspace {
 
   members  WorkspaceMember[]
   projects Project[]
+  categories Category[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -103,4 +104,23 @@ model Project {
 
   @@index([workspaceId])
   @@index([createdById])
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String
+  color       String?
+
+  workspaceId String
+  workspace   Workspace @relation(
+    fields: [workspaceId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([name, workspaceId])
+  @@index([workspaceId])
 }
