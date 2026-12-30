@@ -66,3 +66,8 @@ export type WorkspaceMember = Prisma.WorkspaceMemberModel
  * 
  */
 export type Project = Prisma.ProjectModel
+/**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
