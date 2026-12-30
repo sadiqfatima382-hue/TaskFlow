@@ -49,3 +49,11 @@ export const updateCategory = async (
     data,
   });
 };
+
+export const deleteCategory = async (categoryId: string) => {
+  return prisma.category.delete({
+    where: {
+      id: categoryId,
+    },
+  });
+};
