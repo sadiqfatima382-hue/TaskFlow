@@ -62,3 +62,34 @@ export const getCategoriesByWorkspaceService = async (
 
   return categoryRepository.findCategoriesByWorkspaceId(workspaceId);
 };
+
+export const getCategoryByIdService = async (
+  categoryId: string,
+  requesterId: string
+) => {
+  // 1. Find category
+  const category = await categoryRepository.findCategoryById(
+    categoryId
+  );
+
+  if (!category) {
+    throw new AppError("Category not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      category.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Return category
+  return category;
+};
