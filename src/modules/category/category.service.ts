@@ -32,3 +32,33 @@ export const createCategory = async (name: string, color: string|undefined, work
   );
 };
 }
+
+export const getCategoriesByWorkspaceService = async (
+  workspaceId: string,
+  requesterId: string
+) => {
+  // 1. Check whether workspace exists
+  const workspace = await workspaceRepository.findWorkspaceById(
+    workspaceId
+  );
+
+  if (!workspace) {
+    throw new AppError("Workspace not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  return categoryRepository.findCategoriesByWorkspaceId(workspaceId);
+};
