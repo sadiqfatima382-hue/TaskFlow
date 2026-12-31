@@ -150,3 +150,42 @@ export const updateCategoryService = async (
   // 6. Update category
   return categoryRepository.updateCategory(categoryId, data);
 };
+
+export const deleteCategoryService = async (
+  categoryId: string,
+  requesterId: string
+) => {
+  // 1. Find category
+  const category = await categoryRepository.findCategoryById(
+    categoryId
+  );
+
+  if (!category) {
+    throw new AppError("Category not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      category.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Check permission
+  if (!["OWNER", "ADMIN"].includes(membership.role)) {
+    throw new AppError(
+      "Only OWNER or ADMIN can delete categories",
+      403
+    );
+  }
+
+  // 4. Delete category
+  return categoryRepository.deleteCategory(categoryId);
+};
