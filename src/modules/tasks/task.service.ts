@@ -1,0 +1,90 @@
+import * as taskRepository from "./task.repository.js";
+import * as projectRepository from "../project-management/project.repository.js";
+import * as categoryRepository from "../category/category.repository.js";
+import * as workspaceRepository from "../workspace/workspace.repository.js";
+import AppError from "../utils/app.error.js";
+
+
+export const createTaskService = async (
+  data: {
+    title: string;
+    description?: string;
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    dueDate?: Date;
+    projectId: string;
+    categoryId?: string;
+    assignedToId?: string;
+  },
+  requesterId: string
+) => {
+  // 1. Check whether project exists
+  const project = await projectRepository.findProjectById(
+    data.projectId
+  );
+
+  if (!project) {
+    throw new AppError("Project not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Validate task title
+  const trimmedTitle = data.title.trim();
+
+  if (!trimmedTitle) {
+    throw new AppError("Task title is required", 400);
+  }
+
+  // 4. Check category if provided
+  if (data.categoryId) {
+    const category = await categoryRepository.findCategoryById(
+      data.categoryId
+    );
+
+    if (!category) {
+      throw new AppError("Category not found", 404);
+    }
+
+    if (category.workspaceId !== project.workspaceId) {
+      throw new AppError(
+        "Category does not belong to this workspace",
+        400
+      );
+    }
+  }
+
+  // 5. Check assigned user if provided
+  if (data.assignedToId) {
+    const assignedMembership =
+      await workspaceRepository.findWorkspaceMembership(
+        project.workspaceId,
+        data.assignedToId
+      );
+
+    if (!assignedMembership) {
+      throw new AppError(
+        "Assigned user is not a member of this workspace",
+        400
+      );
+    }
+  }
+
+  // 6. Create task
+  return taskRepository.createTask({
+    ...data,
+    title: trimmedTitle,
+    createdById: requesterId,
+  });
+};
