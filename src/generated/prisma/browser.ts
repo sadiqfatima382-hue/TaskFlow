@@ -47,3 +47,8 @@ export type Project = Prisma.ProjectModel
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model Task
+ * 
+ */
+export type Task = Prisma.TaskModel
