@@ -60,3 +60,53 @@ export const findTasksByProjectId = async (projectId: string) => {
   });
 };
 
+// 3. Get Single Task by ID
+export const findTaskById = async (taskId: string) => {
+  return prisma.task.findUnique({
+    where: { id: taskId },
+    include: {
+      project: true,
+      category: true,
+      assignedTo: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      createdBy: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+  });
+};
+
+// 4. Update Task
+export const updateTask = async (
+  taskId: string,
+  data: {
+    title?: string;
+    description?: string | null;
+    status?: "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    dueDate?: Date | null;
+    categoryId?: string | null;
+    assignedToId?: string | null;
+  }
+) => {
+  return prisma.task.update({
+    where: { id: taskId },
+    data,
+  });
+};
+
+// 5. Delete Task
+export const deleteTask = async (taskId: string) => {
+  return prisma.task.delete({
+    where: { id: taskId },
+  });
+};
