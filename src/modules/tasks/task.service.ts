@@ -146,3 +146,98 @@ export const getTaskByIdService = async (
   // 3. Return task
   return task;
 };
+
+
+export const updateTaskService = async (
+  taskId: string,
+  requesterId: string,
+  data: {
+    title?: string;
+    description?: string | null;
+    status?: "TODO" | "IN_PROGRESS" | "IN_REVIEW" | "DONE";
+    priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+    dueDate?: Date | null;
+    categoryId?: string | null;
+    assignedToId?: string | null;
+  }
+) => {
+  // 1. Check whether task exists
+  const task = await taskRepository.findTaskById(taskId);
+
+  if (!task) {
+    throw new AppError("Task not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      task.project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Check update permission
+  const isCreator = task.createdById === requesterId;
+  const isOwnerOrAdmin =
+    membership.role === "OWNER" ||
+    membership.role === "ADMIN";
+
+  if (!isCreator && !isOwnerOrAdmin) {
+    throw new AppError(
+      "You are not allowed to update this task",
+      403
+    );
+  }
+
+  // 4. Validate title if provided
+  if (data.title !== undefined) {
+    data.title = data.title.trim();
+
+    if (!data.title) {
+      throw new AppError("Task title cannot be empty", 400);
+    }
+  }
+
+  // 5. Validate category if provided
+  if (data.categoryId) {
+    const category = await categoryRepository.findCategoryById(
+      data.categoryId
+    );
+
+    if (!category) {
+      throw new AppError("Category not found", 404);
+    }
+
+    if (category.workspaceId !== task.project.workspaceId) {
+      throw new AppError(
+        "Category does not belong to this workspace",
+        400
+      );
+    }
+  }
+
+  // 6. Validate assigned user if provided
+  if (data.assignedToId) {
+    const assignedMembership =
+      await workspaceRepository.findWorkspaceMembership(
+        task.project.workspaceId,
+        data.assignedToId
+      );
+
+    if (!assignedMembership) {
+      throw new AppError(
+        "Assigned user is not a member of this workspace",
+        400
+      );
+    }
+  }
+
+  // 7. Update task
+  return taskRepository.updateTask(taskId, data);
+};
