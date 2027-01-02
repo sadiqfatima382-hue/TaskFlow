@@ -117,3 +117,32 @@ export const getTasksByProjectService = async (
   // 3. Retrieve all project tasks
   return taskRepository.findTasksByProjectId(projectId);
 };
+
+export const getTaskByIdService = async (
+  taskId: string,
+  requesterId: string
+) => {
+  // 1. Check whether task exists
+  const task = await taskRepository.findTaskById(taskId);
+
+  if (!task) {
+    throw new AppError("Task not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      task.project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Return task
+  return task;
+};
