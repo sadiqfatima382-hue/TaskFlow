@@ -57,3 +57,30 @@ export const getTasksByProject = async (
     next(error);
   }
 };
+
+export const getTaskById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { taskId } = req.params;
+
+    if (typeof taskId !== "string") {
+      throw new Error("Invalid task ID");
+    }
+
+    const task = await taskService.getTaskByIdService(
+      taskId,
+      req.user!.id
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Task retrieved successfully",
+      data: task,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
