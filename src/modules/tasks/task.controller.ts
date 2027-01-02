@@ -112,3 +112,29 @@ export const updateTask = async (
     next(error);
   }
 };
+
+export const deleteTask = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { taskId } = req.params;
+
+    if (typeof taskId !== "string") {
+      throw new Error("Invalid task ID");
+    }
+
+    await taskService.deleteTaskService(
+      taskId,
+      req.user!.id
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Task deleted successfully",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
