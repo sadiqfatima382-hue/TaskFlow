@@ -88,3 +88,32 @@ export const createTaskService = async (
     createdById: requesterId,
   });
 };
+
+export const getTasksByProjectService = async (
+  projectId: string,
+  requesterId: string
+) => {
+  // 1. Check whether project exists
+  const project = await projectRepository.findProjectById(projectId);
+
+  if (!project) {
+    throw new AppError("Project not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Retrieve all project tasks
+  return taskRepository.findTasksByProjectId(projectId);
+};
