@@ -84,3 +84,31 @@ export const getTaskById = async (
     next(error);
   }
 };
+
+export const updateTask = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    const { taskId } = req.params;
+
+    if (typeof taskId !== "string") {
+      throw new Error("Invalid task ID");
+    }
+
+    const task = await taskService.updateTaskService(
+      taskId,
+      req.user!.id,
+      req.body
+    );
+
+    res.status(200).json({
+      success: true,
+      message: "Task updated successfully",
+      data: task,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
