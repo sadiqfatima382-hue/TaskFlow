@@ -241,3 +241,46 @@ export const updateTaskService = async (
   // 7. Update task
   return taskRepository.updateTask(taskId, data);
 };
+
+export const deleteTaskService = async (
+  taskId: string,
+  requesterId: string
+) => {
+  // 1. Check whether task exists
+  const task = await taskRepository.findTaskById(taskId);
+
+  if (!task) {
+    throw new AppError("Task not found", 404);
+  }
+
+  // 2. Check workspace membership
+  const membership =
+    await workspaceRepository.findWorkspaceMembership(
+      task.project.workspaceId,
+      requesterId
+    );
+
+  if (!membership) {
+    throw new AppError(
+      "You are not a member of this workspace",
+      403
+    );
+  }
+
+  // 3. Check delete permission
+  const isCreator = task.createdById === requesterId;
+
+  const isOwnerOrAdmin =
+    membership.role === "OWNER" ||
+    membership.role === "ADMIN";
+
+  if (!isCreator && !isOwnerOrAdmin) {
+    throw new AppError(
+      "You are not allowed to delete this task",
+      403
+    );
+  }
+
+  // 4. Delete task
+  return taskRepository.deleteTask(taskId);
+};
